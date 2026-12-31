@@ -1,138 +1,195 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BIKE RUSH 3D</title>
+<meta name="theme-color" content="#111820">
+<title>DAVID PUTRA 2000cc — Highway Rush 3D</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:#8fc7e8;font-family:Arial,sans-serif;touch-action:none}
-canvas{display:block}
-.hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;z-index:3;color:#fff;font-weight:800;text-shadow:0 2px 5px #000}
-.pill{background:#111b;padding:8px 11px;border:1px solid #ffffff55;border-radius:12px;font-size:13px;white-space:nowrap}
-.controls{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 15px;z-index:4;pointer-events:none}
-.group{display:flex;gap:9px;pointer-events:auto}
-button{border:0;color:white;font-weight:800;touch-action:none;cursor:pointer}
-.ctrl{width:61px;height:61px;border-radius:17px;background:#101923bb;border:2px solid #ffffff99;font-size:24px;box-shadow:0 4px 12px #0005}
-.ctrl:active,.ctrl.active{background:#e64b2e}
-.pedal{width:66px;height:72px;border-radius:16px;font-size:12px}
-#gas{background:#168b50dd}#brake{background:#bd3b31dd}
-#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0006;z-index:5}
-.panel{width:min(87vw,350px);padding:24px 20px;text-align:center;color:white;background:#101820ed;border:1px solid #ffffff55;border-radius:20px;box-shadow:0 12px 45px #0008}
-.panel h1{font-size:29px;letter-spacing:1.5px;margin-bottom:8px}
-.panel p{font-size:14px;line-height:1.5;color:#ddd;margin:8px 0 18px}
-#start{padding:13px 35px;border-radius:12px;background:#e64b2e;font-size:17px}
-.note{position:fixed;bottom:100px;left:0;right:0;text-align:center;color:#fff;font-size:11px;text-shadow:0 2px 4px #000;pointer-events:none}
+:root{--glass:rgba(10,18,25,.72);--line:rgba(255,255,255,.2);--accent:#ff5638}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9cc9e7;color:#fff;font-family:Inter,Arial,sans-serif;touch-action:none;user-select:none}
+#world{position:fixed;inset:0;z-index:0}
+#world canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:7px;pointer-events:none}
+.hudbox{background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 5px 18px #0002;backdrop-filter:blur(8px);min-width:0}
+.brand{font-size:11px;font-weight:900;letter-spacing:.7px}
+.statlabel{font-size:8px;letter-spacing:1px;color:#b9c7d1;font-weight:800}
+.statvalue{font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px}
+#speed{font-size:19px;color:#fff}
+#speedUnit{font-size:8px;color:#b9c7d1}
+#progress{position:fixed;z-index:2;top:58px;left:12px;right:12px;height:4px;background:#06101b66;border-radius:9px;overflow:hidden}
+#progressFill{height:100%;width:0;background:linear-gradient(90deg,#ffb33d,#ff5638)}
+.controls{position:fixed;z-index:3;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;align-items:end;justify-content:space-between;padding:0 14px;pointer-events:none}
+.controlGroup{display:flex;gap:9px;pointer-events:auto}
+.control{width:62px;height:62px;border-radius:18px;border:1px solid #ffffff66;background:rgba(8,15,23,.68);color:#fff;font-size:24px;font-weight:900;box-shadow:0 5px 16px #0003;backdrop-filter:blur(7px);touch-action:none}
+.control:active,.control.down{background:#e64c30;transform:scale(.96)}
+.pedal{width:66px;height:72px;font-size:11px;letter-spacing:.5px}
+#accelerate{background:rgba(19,130,76,.88)}#brake{background:rgba(174,48,42,.88)}
+#accelerate:active,#accelerate.down{background:#20a867}
+#brake:active,#brake.down{background:#e64c30}
+#messageToast{position:fixed;z-index:4;left:50%;top:76px;transform:translateX(-50%);padding:8px 12px;background:#111b;border:1px solid var(--line);border-radius:10px;font-size:11px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+#messageToast.show{opacity:1}
+#screen{position:fixed;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,7,12,.48)}
+.panel{width:min(90vw,370px);padding:25px 21px 21px;text-align:center;background:linear-gradient(150deg,rgba(21,32,43,.97),rgba(8,13,19,.97));border:1px solid #ffffff33;border-radius:22px;box-shadow:0 18px 70px #0007}
+.logo{font-size:10px;font-weight:900;letter-spacing:3px;color:#ffb19f;margin-bottom:8px}
+.panel h1{font-size:27px;line-height:1.05;margin:0 0 9px;letter-spacing:1px}
+.panel p{color:#cbd4dc;font-size:13px;line-height:1.55;margin:0 0 17px}
+.specs{display:flex;justify-content:center;gap:8px;margin:0 0 18px}
+.spec{background:#ffffff0d;border:1px solid #ffffff18;border-radius:10px;padding:8px 10px;min-width:80px}
+.spec b{display:block;font-size:15px}.spec small{font-size:9px;color:#aebbc5}
+#start{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(100deg,#ed4c30,#ff7842);color:white;font-size:14px;font-weight:900;letter-spacing:1px;box-shadow:0 5px 20px #f54e3033}
+#start:disabled{opacity:.6}
+#help{font-size:10px!important;color:#9eabb6!important;margin:12px 0 0!important}
+#loading{position:fixed;z-index:8;inset:0;display:flex;align-items:center;justify-content:center;background:#101820;color:white;font-size:13px;letter-spacing:1px}
+.spinner{width:20px;height:20px;border:2px solid #ffffff33;border-top-color:#ff6747;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:9px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(min-width:700px){.controls{max-width:760px;margin:auto}.control{width:72px;height:72px}.pedal{height:78px;width:76px}.brand{font-size:13px}.statvalue{font-size:18px}}
 </style>
 </head>
 <body>
-<div class="hud"><div class="pill">🏍️ DAVID PUTRA 2000cc</div><div class="pill">DISTANCE <span id="distance">0</span> m</div><div class="pill">SPEED <span id="speed">0</span></div></div>
-<div class="note">◀ ▶ STEER &nbsp; • &nbsp; ACCELERATE &nbsp; • &nbsp; BRAKE</div>
-<div class="controls">
- <div class="group"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div>
- <div class="group"><button class="ctrl pedal" id="brake">BRAKE</button><button class="ctrl pedal" id="gas">ACCEL</button></div>
+<div id="world"></div>
+<div class="hud">
+ <div class="hudbox brand">🏍 DAVID PUTRA<br><span style="color:#ffb19f">2000cc SUPERBIKE</span></div>
+ <div class="hudbox"><div class="statlabel">DISTANCE</div><div class="statvalue"><span id="distance">0</span><small> m</small></div></div>
+ <div class="hudbox"><div class="statlabel">SPEED</div><div class="statvalue" id="speed">0 <span id="speedUnit">KM/H</span></div></div>
 </div>
-<div id="overlay"><div class="panel"><h1 id="heading">BIKE RUSH 3D</h1><p id="message">DAVID PUTRA 2000cc superbike chalao. Top speed: 999 KM/H. Traffic se bacho aur endless 3D highway par ride karo.</p><button id="start">START RIDE</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div id="progress"><div id="progressFill"></div></div>
+<div id="messageToast"></div>
+<div class="controls">
+ <div class="controlGroup"><button class="control" id="left" aria-label="Steer left">◀</button><button class="control" id="right" aria-label="Steer right">▶</button></div>
+ <div class="controlGroup"><button class="control pedal" id="brake">BRAKE</button><button class="control pedal" id="accelerate">ACCEL</button></div>
+</div>
+<div id="screen">
+ <div class="panel">
+  <div class="logo">ENDLESS HIGHWAY EXPERIENCE</div>
+  <h1 id="panelTitle">DAVID PUTRA 2000cc</h1>
+  <p id="panelText">Apni superbike lekar highway par niklo. Traffic se bacho, speed badhao aur apna distance record banao.</p>
+  <div class="specs"><div class="spec"><b>2000cc</b><small>ENGINE</small></div><div class="spec"><b>999</b><small>KM/H TOP SPEED</small></div><div class="spec"><b>∞</b><small>ENDLESS ROAD</small></div></div>
+  <button id="start" disabled>LOADING 3D ENGINE…</button>
+  <p id="help">◀ ▶ STEER · ACCEL TO GO · BRAKE TO SLOW</p>
+ </div>
+</div>
+<div id="loading"><span><i class="spinner"></i>LOADING 3D WORLD…</span></div>
 <script>
-(()=>{
-if(!window.THREE){document.getElementById('message').textContent='Three.js load nahi hua. Internet connection check karke page reload karo.';return;}
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x91c9eb);
-scene.fog=new THREE.Fog(0x91c9eb,45,180);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,260);
-camera.position.set(0,5.5,10.5);
-camera.lookAt(0,1,-8);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.body.insertBefore(renderer.domElement,document.body.firstChild);
-scene.add(new THREE.HemisphereLight(0xffffff,0x64734e,2.0));
-const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-8,16,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(color,rough=.8)=>new THREE.MeshStandardMaterial({color,roughness:rough});
-const asphalt=mat(0x41464a),grass=mat(0x659d4b),lineMat=mat(0xf7f2d8),black=mat(0x171b20),rubber=mat(0x101114),red=mat(0xe34b2e),glass=mat(0x9bc9dc,.3),metal=mat(0xbfc7ce,.35);
-function box(w,h,d,m,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function cylinder(rt,rb,h,m,x,y,z,rx=0,parent=scene){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),m);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;parent.add(o);return o}
-const ground=box(220,.2,260,grass,0,-.18,-90);
-const road=box(10,.12,260,asphalt,0,-.04,-90);
-box(.16,.04,260,lineMat,-4.85,.04,-90);box(.16,.04,260,lineMat,4.85,.04,-90);
-const dashes=[];
-for(let z=12;z>-250;z-=8){dashes.push(box(.11,.045,3.8,lineMat,0,.055,z));}
-const roadside=[];
-for(let z=10;z>-245;z-=13){
- for(const x of [-1,1]){
-  const side=x*7.3;
-  const trunk=cylinder(.15,.2,1.7,mat(0x765035),side,.8,z);
-  const crown=new THREE.Mesh(new THREE.ConeGeometry(1.05,2.6,7),mat(0x2e743c));crown.position.set(side,2.6,z);crown.castShadow=true;scene.add(crown);
-  roadside.push({trunk,crown,z});
- }
+(function(){
+"use strict";
+const byId=id=>document.getElementById(id);
+const world=byId("world"),screen=byId("screen"),startButton=byId("start");
+let THREE=null,scene,camera,renderer,bike,roadSegments=[],dashSegments=[],trees=[],traffic=[];
+let running=false,gameEnded=false,lastTime=0,elapsed=0,distance=0,speed=0,steer=0,spawnClock=0,toastTimer=0;
+const held=new Set(),MAX_SPEED=999,ROAD_WIDTH=12,ROAD_HALF=ROAD_WIDTH/2;
+const ui={distance:byId("distance"),speed:byId("speed"),progress:byId("progressFill"),title:byId("panelTitle"),text:byId("panelText"),loading:byId("loading"),toast:byId("messageToast")};
+function toast(message){ui.toast.textContent=message;ui.toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>ui.toast.classList.remove("show"),1500)}
+function loadThree(urls,index){
+ if(index>=urls.length){ui.loading.innerHTML="3D ENGINE LOAD NAHI HUA — INTERNET CHECK KARKE RELOAD KAREIN";startButton.disabled=true;return}
+ const script=document.createElement("script");script.src=urls[index];script.onload=()=>{if(window.THREE){THREE=window.THREE;init()}else loadThree(urls,index+1)};script.onerror=()=>loadThree(urls,index+1);document.head.appendChild(script)
 }
-function makeBike(){
- const g=new THREE.Group();
- // wheels in local X/Z plane; bike points toward -Z
- for(const z of [-.95,.95]){
-  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.48,.14,10,20),rubber);
-  wheel.rotation.y=Math.PI/2;wheel.position.set(0,.62,z);wheel.castShadow=true;g.add(wheel);
-  cylinder(.12,.12,.18,metal,0,.62,z,Math.PI/2,g);
+function material(color,roughness=.78,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
+function addBox(parent,w,h,d,mat,x,y,z){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+function addCylinder(parent,rTop,rBottom,height,mat,x,y,z,rotationX=0){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBottom,height,12),mat);mesh.position.set(x,y,z);mesh.rotation.x=rotationX;mesh.castShadow=true;parent.add(mesh);return mesh}
+function createBike(){
+ const g=new THREE.Group(),rubber=material(0x101317),frame=material(0x222b34,.35,.55),red=material(0xd93227,.32,.35),silver=material(0xb9c4ca,.3,.7),darkGlass=material(0x172b3a,.22,.25);
+ for(const z of [-1.05,1.02]){
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.49,.145,12,24),rubber);wheel.rotation.y=Math.PI/2;wheel.position.set(0,.63,z);wheel.castShadow=true;g.add(wheel);
+  addCylinder(g,.12,.12,.2,silver,0,.63,z,Math.PI/2);
  }
- box(.68,.62,1.7,red,0,1.08,0,g);\n box(.72,.5,.55,mat(0x202b35),0,1.28,-.58,g);\n box(.12,.18,.72,metal,.39,.88,.42,g);\n box(.12,.18,.72,metal,-.39,.88,.42,g);
- box(.46,.26,.65,black,0,1.42,.2,g);
- const tank=new THREE.Mesh(new THREE.SphereGeometry(.39,16,12),red);tank.scale.set(1,.7,1.2);tank.position.set(0,1.55,-.1);g.add(tank);
- box(.42,.12,.45,black,0,1.48,.72,g);
- box(.5,.12,.12,metal,0,1.85,-.5,g);\n box(.42,.13,.035,mat(0xffffff),0,1.13,-.87,g);
- const lamp=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),mat(0xffe9a1,.3));lamp.position.set(0,1.48,-.84);g.add(lamp);
- // rider
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.65,4,8),mat(0x252d39));body.position.set(0,2.05,.05);body.rotation.x=-.28;g.add(body);
- const helmet=new THREE.Mesh(new THREE.SphereGeometry(.31,16,12),mat(0xf0f1f2,.4));helmet.position.set(0,2.55,-.15);g.add(helmet);
- const visor=box(.43,.16,.12,mat(0x263d50,.25),0,2.55,-.41,g);
+ addBox(g,.57,.56,1.8,frame,0,1.05,0);
+ const tank=new THREE.Mesh(new THREE.SphereGeometry(.48,20,14),red);tank.scale.set(1,.72,1.3);tank.position.set(0,1.48,-.18);g.add(tank);
+ addBox(g,.63,.3,.62,red,0,1.25,-.78);
+ addBox(g,.48,.22,.68,material(0x171b20),0,1.45,.45);
+ addBox(g,.13,.18,.8,silver,.38,.91,.4);addBox(g,.13,.18,.8,silver,-.38,.91,.4);
+ addBox(g,.62,.09,.13,silver,0,1.88,-.58);
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.17,14,10),material(0xfff0bd,.25));lamp.position.set(0,1.49,-1.05);g.add(lamp);
+ const rider=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.68,5,10),material(0x202b39));rider.position.set(0,2.08,.05);rider.rotation.x=-.3;g.add(rider);
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.32,18,14),material(0xe9edf0,.27,.15));helmet.position.set(0,2.61,-.18);g.add(helmet);
+ addBox(g,.45,.15,.1,darkGlass,0,2.61,-.45);
+ // twin exhausts
+ for(const x of [-.36,.36]){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.85,12),silver);pipe.rotation.x=Math.PI/2;pipe.position.set(x,.88,.78);g.add(pipe)}
  return g;
 }
-const bike=makeBike();bike.position.set(0,0,4);scene.add(bike);
-// Custom superbike identity: DAVID PUTRA 2000cc
-const traffic=[];
-const carColors=[0x2879bd,0xe2b12c,0xb64c43,0xe4e6e8,0x39866c];
-function makeCar(color){
- const g=new THREE.Group();const body=mat(color),windowMat=mat(0x9bc6d8,.25);
- box(1.45,.72,2.5,body,0,.68,0,g);box(1.2,.58,1.2,windowMat,0,1.28,-.08,g);
- box(1.48,.18,.12,mat(0xffe6a1),0,.62,-1.27,g);
- box(1.48,.18,.12,mat(0xd8322c),0,.62,1.27,g);
- for(const x of [-.78,.78])for(const z of [-.78,.78]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.15,12),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.42,z);g.add(w)}
+function createTree(x,z){
+ const group=new THREE.Group();group.position.set(x,0,z);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,1.8,8),material(0x76513a));trunk.position.y=.9;group.add(trunk);
+ const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,2.8,8),material(0x28733d));crown.position.y=2.65;crown.castShadow=true;group.add(crown);
+ scene.add(group);trees.push(group);
+}
+function createCar(color){
+ const g=new THREE.Group(),body=material(color,.34,.12),glass=material(0x8fb8cc,.2,.15),tire=material(0x111316);
+ addBox(g,1.65,.7,2.8,body,0,.72,0);addBox(g,1.35,.6,1.42,glass,0,1.33,-.05);
+ addBox(g,1.45,.16,.1,material(0xffe6a5),0,.68,-1.42);addBox(g,1.45,.16,.1,material(0xd52d29),0,.68,1.42);
+ for(const x of [-.87,.87])for(const z of [-.9,.9]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.26,.26,.16,14),tire);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.43,z);g.add(wheel)}
  return g;
 }
-function spawnCar(){const lane=[-3.1,0,3.1][Math.floor(Math.random()*3)];const c=makeCar(carColors[Math.floor(Math.random()*carColors.length)]);c.position.set(lane,0,-100);scene.add(c);traffic.push(c)}
-let running=false,steer=0,speed=0,distance=0,spawnTimer=0,last=0;
-const pressed=new Set(),distanceEl=document.getElementById('distance'),speedEl=document.getElementById('speed'),overlay=document.getElementById('overlay');
-function reset(){traffic.forEach(c=>scene.remove(c));traffic.length=0;speed=0;distance=0;spawnTimer=0;bike.position.x=0;running=true;overlay.style.display='none';last=performance.now();requestAnimationFrame(loop)}
-function finish(){running=false;document.getElementById('heading').textContent='RIDE OVER';document.getElementById('message').textContent='Tumne '+Math.floor(distance)+' metre ride ki. Dobara try karo aur apna record todo!';document.getElementById('start').textContent='RIDE AGAIN';overlay.style.display='flex'}
-function loop(now){if(!running)return;const dt=Math.min((now-last)/16.67,2);last=now;
- if(pressed.has('gas'))speed=Math.min(999,speed+7.5*dt);else speed=Math.max(58,speed-.8*dt);
- if(pressed.has('brake'))speed=Math.max(0,speed-2.8*dt);
- const move=(.13+speed*.0028)*dt;
- distance+=speed*.018*dt;
- // world moves toward player, creating endless road
- dashes.forEach(o=>{o.position.z+=move*13;if(o.position.z>15)o.position.z-=260});
- roadside.forEach(o=>{o.trunk.position.z+=move*13;o.crown.position.z+=move*13;if(o.trunk.position.z>15){o.trunk.position.z-=260;o.crown.position.z-=260}});
- bike.position.x+=steer*.105*dt;bike.position.x=Math.max(-3.85,Math.min(3.85,bike.position.x));
- bike.rotation.z=THREE.MathUtils.lerp(bike.rotation.z,-steer*.16,.12);
- spawnTimer+=dt;if(spawnTimer>Math.max(12,92-speed*.075)){spawnTimer=0;spawnCar()}
- for(let i=traffic.length-1;i>=0;i--){const c=traffic[i];c.position.z+=move*13+0.25*dt;
-  if(Math.abs(c.position.x-bike.position.x)<1.25&&Math.abs(c.position.z-bike.position.z)<1.8){finish();return}
-  if(c.position.z>16){scene.remove(c);traffic.splice(i,1)}
+function createWorld(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x91c8e7);scene.fog=new THREE.Fog(0x91c8e7,65,205);
+ camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,280);camera.position.set(0,6.4,12);camera.lookAt(0,1,-9);
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;world.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x63744e,2.1));
+ const sun=new THREE.DirectionalLight(0xfff4df,2.0);sun.position.set(-10,22,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;scene.add(sun);
+ const grass=material(0x669e4d),asphalt=material(0x343a40),edge=material(0xf5f0dc),yellow=material(0xf6d95c);
+ addBox(scene,240,.25,310,grass,0,-.2,-125);
+ addBox(scene,ROAD_WIDTH,.16,310,asphalt,0,-.04,-125);
+ addBox(scene,.17,.05,310,edge,-5.8,.06,-125);addBox(scene,.17,.05,310,edge,5.8,.06,-125);
+ // Two clear centre lines, with moving dash blocks for road rhythm.
+ for(const x of [-.09,.09]){for(let z=12;z>-295;z-=9){const dash=addBox(scene,.075,.055,4.1,yellow,x,.065,z);dashSegments.push(dash)}}
+ // road shoulder markers
+ for(let z=8;z>-300;z-=12){for(const x of [-6.5,6.5])addBox(scene,.16,.5,.45,edge,x,.22,z)}
+ for(let z=8;z>-295;z-=16){createTree(-9.3,z);createTree(9.3,z-7)}
+ bike=createBike();bike.position.set(0,0,4);scene.add(bike);
+}
+function resetGame(){
+ traffic.forEach(c=>scene.remove(c));traffic.length=0;held.clear();steer=0;speed=0;distance=0;elapsed=0;spawnClock=0;gameEnded=false;running=true;
+ bike.position.set(0,0,4);bike.rotation.set(0,0,0);ui.distance.textContent="0";ui.speed.innerHTML='0 <span id="speedUnit">KM/H</span>';ui.progress.style.width="0%";
+ screen.style.display="none";lastTime=performance.now();requestAnimationFrame(frame);toast("RIDE STARTED");
+}
+function endGame(){
+ running=false;gameEnded=true;ui.title.textContent="RIDE OVER";ui.text.textContent="Tumne "+Math.floor(distance)+" metre cover kiye. Traffic se bachkar phir se apna record todo!";startButton.textContent="RIDE AGAIN";screen.style.display="flex";
+}
+function spawnTraffic(){
+ const lanes=[-3.7,0,3.7],lane=lanes[Math.floor(Math.random()*lanes.length)];
+ const palette=[0x287ac2,0xe0ad2f,0xb9473d,0xe8e9e9,0x31856c];
+ const car=createCar(palette[Math.floor(Math.random()*palette.length)]);car.position.set(lane,0,-145);scene.add(car);traffic.push(car);
+}
+function frame(now){
+ if(!running)return;
+ const dt=Math.min((now-lastTime)/16.6667,2.2);lastTime=now;
+ if(held.has("accelerate"))speed=Math.min(MAX_SPEED,speed+8.8*dt);else speed=Math.max(60,speed-.48*dt);
+ if(held.has("brake"))speed=Math.max(0,speed-12*dt);
+ const roadMotion=(.18+speed*.0025)*dt;
+ distance+=speed*.018*dt;elapsed+=dt;
+ dashSegments.forEach(d=>{d.position.z+=roadMotion*17;if(d.position.z>15)d.position.z-=306});
+ trees.forEach(t=>{t.position.z+=roadMotion*17;if(t.position.z>18)t.position.z-=310});
+ // Smooth steering with a gentle lean.
+ bike.position.x=THREE.MathUtils.clamp(bike.position.x+steer*.13*dt,-4.75,4.75);
+ bike.rotation.z=THREE.MathUtils.lerp(bike.rotation.z,-steer*.2,.13);
+ camera.position.x=THREE.MathUtils.lerp(camera.position.x,bike.position.x*.25,.045);
+ camera.lookAt(bike.position.x*.13,1.1,-10);
+ spawnClock+=dt;
+ if(spawnClock>Math.max(13,88-speed*.065)){spawnClock=0;spawnTraffic()}
+ for(let i=traffic.length-1;i>=0;i--){
+  const car=traffic[i];car.position.z+=roadMotion*17+Math.min(speed*.004,.9)*dt;
+  if(Math.abs(car.position.x-bike.position.x)<1.45&&Math.abs(car.position.z-bike.position.z)<2.15){endGame();return}
+  if(car.position.z>18){scene.remove(car);traffic.splice(i,1)}
  }
- camera.position.x=THREE.MathUtils.lerp(camera.position.x,bike.position.x*.22,.04);
- camera.lookAt(bike.position.x*.12,1,-9);
- distanceEl.textContent=Math.floor(distance);speedEl.textContent=Math.floor(speed)+' km/h';
- renderer.render(scene,camera);requestAnimationFrame(loop)}
-function bindHold(id,key){const el=document.getElementById(id);const on=e=>{e.preventDefault();pressed.add(key);el.classList.add('active')};const off=e=>{e.preventDefault();pressed.delete(key);el.classList.remove('active')};el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(v=>el.addEventListener(v,off))}
-function bindSteer(id,val){const el=document.getElementById(id);const on=e=>{e.preventDefault();steer=val;el.classList.add('active')};const off=e=>{e.preventDefault();if(steer===val)steer=0;el.classList.remove('active')};el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(v=>el.addEventListener(v,off))}
-bindHold('gas','gas');bindHold('brake','brake');bindSteer('left',-1);bindSteer('right',1);
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')steer=-1;if(e.key==='ArrowRight'||e.key==='d')steer=1;if(e.key==='ArrowUp'||e.key===' ')pressed.add('gas');if(e.key==='ArrowDown')pressed.add('brake')});
-addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))steer=0;if(e.key==='ArrowUp'||e.key===' ')pressed.delete('gas');if(e.key==='ArrowDown')pressed.delete('brake')});
-document.getElementById('start').addEventListener('click',reset);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-renderer.render(scene,camera);
+ ui.distance.textContent=Math.floor(distance);ui.speed.innerHTML=Math.floor(speed)+' <span id="speedUnit">KM/H</span>';ui.progress.style.width=(distance%100)+"%";
+ renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+function bindHold(id,key){const el=byId(id);const down=e=>{e.preventDefault();held.add(key);el.classList.add("down");try{el.setPointerCapture(e.pointerId)}catch(_){}};const up=e=>{e.preventDefault();held.delete(key);el.classList.remove("down")};el.addEventListener("pointerdown",down);["pointerup","pointercancel","lostpointercapture"].forEach(type=>el.addEventListener(type,up))}
+function bindSteer(id,value){const el=byId(id);const down=e=>{e.preventDefault();steer=value;el.classList.add("down");try{el.setPointerCapture(e.pointerId)}catch(_){}};const up=e=>{e.preventDefault();if(steer===value)steer=0;el.classList.remove("down")};el.addEventListener("pointerdown",down);["pointerup","pointercancel","lostpointercapture"].forEach(type=>el.addEventListener(type,up))}
+function bindControls(){
+ bindSteer("left",-1);bindSteer("right",1);bindHold("accelerate","accelerate");bindHold("brake","brake");
+ addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(e.key))e.preventDefault();if(e.key==="ArrowLeft"||e.key==="a")steer=-1;if(e.key==="ArrowRight"||e.key==="d")steer=1;if(e.key==="ArrowUp"||e.key===" ")held.add("accelerate");if(e.key==="ArrowDown")held.add("brake")});
+ addEventListener("keyup",e=>{if(["ArrowLeft","ArrowRight","a","d"].includes(e.key))steer=0;if(e.key==="ArrowUp"||e.key===" ")held.delete("accelerate");if(e.key==="ArrowDown")held.delete("brake")});
+ addEventListener("blur",()=>{held.clear();steer=0});
+ startButton.addEventListener("click",()=>{if(THREE&&renderer)resetGame()});
+}
+function init(){
+ try{createWorld();bindControls();renderer.render(scene,camera);ui.loading.style.display="none";startButton.disabled=false;startButton.textContent="START RIDE"}
+ catch(error){console.error(error);ui.loading.innerHTML="3D SETUP ERROR — PAGE RELOAD KAREIN";startButton.disabled=true}
+}
+addEventListener("resize",()=>{if(!renderer||!camera)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+loadThree(["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js","https://unpkg.com/three@0.128.0/build/three.min.js"],0);
 })();
 </script>
 </body>
